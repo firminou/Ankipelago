@@ -14,10 +14,13 @@ from study_manual import (
 
 
 class CreateManualTests(unittest.TestCase):
-    def test_creates_one_location_and_progression_item_per_day(self):
+    def test_creates_one_progression_item_type_and_location_per_day(self):
         documents = create_manual(28)
 
-        self.assertEqual(len(documents["data/items.json"]["data"]), 28)
+        self.assertEqual(
+            documents["data/items.json"]["data"],
+            [{"name": "Anki Day", "count": 28, "progression": True}],
+        )
         self.assertEqual(len(documents["data/locations.json"]["data"]), 28)
         self.assertEqual(
             documents["data/game.json"]["game"],
@@ -27,17 +30,13 @@ class CreateManualTests(unittest.TestCase):
             documents["data/game.json"]["creator"],
             "furman314",
         )
-        self.assertEqual(
-            documents["data/items.json"]["data"][0],
-            {"name": "Anki - Day 1 Complete", "progression": True},
-        )
 
     def test_locations_gate_each_day_and_last_day_is_goal(self):
         locations = create_manual(3)["data/locations.json"]["data"]
 
         self.assertNotIn("requires", locations[0])
-        self.assertEqual(locations[1]["requires"], "|Anki - Day 1 Complete|")
-        self.assertEqual(locations[2]["requires"], "|Anki - Day 2 Complete|")
+        self.assertEqual(locations[1]["requires"], "|Anki Day: 1|")
+        self.assertEqual(locations[2]["requires"], "|Anki Day: 2|")
         self.assertTrue(locations[2]["victory"])
         self.assertNotIn("victory", locations[0])
         self.assertNotIn("victory", locations[1])
@@ -59,6 +58,7 @@ class CreateManualTests(unittest.TestCase):
         self.assertIn('name: "Anki: Study Slot"', yaml_text)
         self.assertIn("game: Anki", yaml_text)
         self.assertIn("Anki:", yaml_text)
+        self.assertIn("non_local_items:\n        - Anki Day", yaml_text)
         with self.assertRaises(ValueError):
             create_player_yaml("  ")
 
@@ -88,7 +88,10 @@ class WriteApworldTests(unittest.TestCase):
             self.assertEqual(game["game"], "Anki")
             self.assertEqual(game["creator"], "furman314")
             self.assertIn('game_name = game_table["game"]', game_module)
-            self.assertEqual(len(items["data"]), 3)
+            self.assertEqual(
+                items["data"],
+                [{"name": "Anki Day", "count": 3, "progression": True}],
+            )
             self.assertEqual(len(locations["data"]), 3)
             self.assertTrue(locations["data"][-1]["victory"])
             self.assertEqual(events["data"], [])

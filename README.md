@@ -3,9 +3,11 @@
 A dependency-free Python script that builds an `anki.apworld` from the supplied
 `template_apworld/` Manual template.
 
-For a 28-day plan, it creates 28 locations and 28 progression items. Day 1 is
-available immediately; each later day requires the previous day's completion
-item. The final day is the victory location. The resulting archive contains the
+For a 28-day plan, it creates 28 locations and 28 copies of the `Anki Day`
+progression item. Day 1 is available immediately; each later day requires one
+more `Anki Day` item than the previous day. The generated player YAML forces
+these items into other players' worlds rather than the Anki player's own world.
+The final day is the victory location. The resulting archive contains the
 template package under `anki/`, matching the `anki.apworld` filename so
 Archipelago can import it.
 

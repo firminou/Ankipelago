@@ -68,6 +68,8 @@ def create_player_yaml(slot_name: str) -> str:
         f"{GAME_NAME}:\n"
         "    progression_balancing: 50\n"
         "    accessibility: items\n"
+        "    non_local_items:\n"
+        "        - Anki Day\n"
     )
 
 
@@ -76,15 +78,12 @@ def create_manual(days: int) -> dict[str, Any]:
     if days < 1:
         raise ValueError("days must be greater than zero")
 
-    items = [
-        {"name": f"Anki - Day {day} Complete", "progression": True}
-        for day in range(1, days + 1)
-    ]
+    items = [{"name": "Anki Day", "count": days, "progression": True}]
     locations = []
     for day in range(1, days + 1):
         location: dict[str, Any] = {"name": f"Anki - Day {day}"}
         if day > 1:
-            location["requires"] = f"|Anki - Day {day - 1} Complete|"
+            location["requires"] = f"|Anki Day: {day - 1}|"
         if day == days:
             location["victory"] = True
         locations.append(location)
