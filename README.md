@@ -31,8 +31,8 @@ Manual template code and supporting files. Existing output files are preserved
 unless `--force` is provided.
 
 Copy `anki.apworld` into Archipelago's `custom_worlds/` directory and `anki.yaml`
-into `Players/`, then restart Archipelago and generate the multiworld. The
-generated game metadata is `Anki` by `furman314`.
+into `Players/`, then restart Archipelago and generate the multiworld. The game
+is registered as `Anki`; its Manual metadata records `furman314` as creator.
 
 ## Tests
 

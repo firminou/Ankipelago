@@ -57,8 +57,8 @@ class CreateManualTests(unittest.TestCase):
         yaml_text = create_player_yaml("Anki: Study Slot")
 
         self.assertIn('name: "Anki: Study Slot"', yaml_text)
-        self.assertIn("game: Manual_Anki_furman314", yaml_text)
-        self.assertIn("Manual_Anki_furman314:", yaml_text)
+        self.assertIn("game: Anki", yaml_text)
+        self.assertIn("Anki:", yaml_text)
         with self.assertRaises(ValueError):
             create_player_yaml("  ")
 
@@ -76,6 +76,7 @@ class WriteApworldTests(unittest.TestCase):
                 self.assertIn("anki/__init__.py", names)
                 self.assertIn("anki/data/game.json", names)
                 self.assertFalse(any(name.startswith("stable/") for name in names))
+                game_module = archive.read("anki/Game.py").decode("utf-8")
 
                 game = json.loads(archive.read("anki/data/game.json"))
                 items = json.loads(archive.read("anki/data/items.json"))
@@ -86,6 +87,7 @@ class WriteApworldTests(unittest.TestCase):
 
             self.assertEqual(game["game"], "Anki")
             self.assertEqual(game["creator"], "furman314")
+            self.assertIn('game_name = game_table["game"]', game_module)
             self.assertEqual(len(items["data"]), 3)
             self.assertEqual(len(locations["data"]), 3)
             self.assertTrue(locations["data"][-1]["victory"])
@@ -94,7 +96,7 @@ class WriteApworldTests(unittest.TestCase):
             self.assertNotIn("ExampleRegion", regions)
             yaml_text = yaml_path.read_text(encoding="utf-8")
             self.assertIn('name: "Study Slot"', yaml_text)
-            self.assertIn("Manual_Anki_furman314:", yaml_text)
+            self.assertIn("Anki:", yaml_text)
             self.assertIsNotNone(
                 zipimport.zipimporter(str(output_path)).find_spec("worlds.anki")
             )

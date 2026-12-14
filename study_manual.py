@@ -14,7 +14,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parent / "template_apworld"
 SCHEMA_BASE = (
     "https://github.com/ManualForArchipelago/Manual/raw/main/schemas/"
 )
-GAME_NAME = "Manual_Anki_furman314"
+GAME_NAME = "Anki"
 
 
 def positive_integer(value: str) -> int:
