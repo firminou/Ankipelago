@@ -10,11 +10,11 @@ from typing import Any
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
-PACKAGE_NAME = "anki"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "template_apworld"
 SCHEMA_BASE = (
     "https://github.com/ManualForArchipelago/Manual/raw/main/schemas/"
 )
+GAME_NAME = "Manual_Anki_furman314"
 
 
 def positive_integer(value: str) -> int:
@@ -36,6 +36,39 @@ def prompt_for_days() -> int:
             return positive_integer(answer)
         except argparse.ArgumentTypeError as error:
             print(f"Please enter a positive whole number ({error}).")
+
+
+def slot_name_argument(value: str) -> str:
+    """Validate and normalize a player slot name."""
+    slot_name = value.strip()
+    if not slot_name:
+        raise argparse.ArgumentTypeError("slot name cannot be empty")
+    return slot_name
+
+
+def prompt_for_slot_name() -> str:
+    """Prompt until the user supplies a non-empty player slot name."""
+    while True:
+        answer = input("What name should this player slot use? ")
+        try:
+            return slot_name_argument(answer)
+        except argparse.ArgumentTypeError as error:
+            print(f"Please enter a slot name ({error}).")
+
+
+def create_player_yaml(slot_name: str) -> str:
+    """Create the Archipelago player YAML for this Manual world."""
+    normalized_name = slot_name.strip()
+    if not normalized_name:
+        raise ValueError("slot name cannot be empty")
+    return (
+        f"name: {json.dumps(normalized_name)}\n"
+        "description: Generated Anki Manual player settings\n\n"
+        f"game: {GAME_NAME}\n\n"
+        f"{GAME_NAME}:\n"
+        "    progression_balancing: 50\n"
+        "    accessibility: items\n"
+    )
 
 
 def create_manual(days: int) -> dict[str, Any]:
@@ -104,22 +137,33 @@ def _json_bytes(document: Any) -> bytes:
 def write_apworld(
     output_path: Path,
     documents: dict[str, Any],
+    slot_name: str,
     template_dir: Path = TEMPLATE_DIR,
     force: bool = False,
 ) -> None:
-    """Package the template and generated Manual data as an APWorld."""
+    """Package the template and write its matching player YAML."""
     if not template_dir.is_dir() or not (template_dir / "__init__.py").is_file():
         raise FileNotFoundError(
             f"Manual APWorld template not found or incomplete: {template_dir}"
         )
-    if output_path.exists() and not force:
+    if output_path.suffix != ".apworld":
+        raise ValueError("output filename must end in .apworld")
+    package_name = output_path.stem
+    if not package_name.isidentifier():
+        raise ValueError("APWorld filename must be a valid Python package name")
+
+    yaml_path = output_path.with_suffix(".yaml")
+    conflicts = [path for path in (output_path, yaml_path) if path.exists()]
+    if conflicts and not force:
+        names = ", ".join(str(path) for path in conflicts)
         raise FileExistsError(
-            f"refusing to overwrite {output_path}; use --force to replace it"
+            f"refusing to overwrite existing file(s): {names}; use --force to replace them"
         )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output_path.parent) as temp_dir:
-        archive_path = Path(temp_dir) / "anki.apworld"
+        archive_path = Path(temp_dir) / output_path.name
+        yaml_temp_path = Path(temp_dir) / yaml_path.name
         with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
             written_data_files = set()
             for source_path in sorted(template_dir.rglob("*")):
@@ -141,7 +185,7 @@ def write_apworld(
                 else:
                     content = source_path.read_bytes()
                 archive_name = PurePosixPath(
-                    PACKAGE_NAME, *relative_path.parts
+                    package_name, *relative_path.parts
                 ).as_posix()
                 archive.writestr(archive_name, content)
 
@@ -152,7 +196,12 @@ def write_apworld(
                     f"template is missing expected data file(s): {missing}"
                 )
 
+        yaml_temp_path.write_text(
+            create_player_yaml(slot_name),
+            encoding="utf-8",
+        )
         os.replace(archive_path, output_path)
+        os.replace(yaml_temp_path, yaml_path)
 
 
 def main() -> int:
@@ -171,19 +220,33 @@ def main() -> int:
         help="output APWorld file (default: anki.apworld)",
     )
     parser.add_argument(
+        "--slot-name",
+        type=slot_name_argument,
+        help="player slot name (prompted for if omitted)",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
-        help="overwrite the output APWorld if it already exists",
+        help="overwrite the APWorld and YAML files if they already exist",
     )
     args = parser.parse_args()
     days = args.days if args.days is not None else prompt_for_days()
+    slot_name = args.slot_name or prompt_for_slot_name()
 
     try:
-        write_apworld(args.output, create_manual(days), force=args.force)
-    except OSError as error:
+        write_apworld(
+            args.output,
+            create_manual(days),
+            slot_name,
+            force=args.force,
+        )
+    except (OSError, ValueError) as error:
         parser.error(str(error))
 
-    print(f"Created {args.output} for {days} study days.")
+    print(
+        f"Created {args.output} and {args.output.with_suffix('.yaml')} "
+        f"for {slot_name} ({days} study days)."
+    )
     return 0
 
 

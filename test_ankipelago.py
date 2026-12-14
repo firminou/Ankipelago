@@ -5,7 +5,12 @@ import zipimport
 from pathlib import Path
 from zipfile import ZipFile
 
-from study_manual import TEMPLATE_DIR, create_manual, write_apworld
+from study_manual import (
+    TEMPLATE_DIR,
+    create_manual,
+    create_player_yaml,
+    write_apworld,
+)
 
 
 class CreateManualTests(unittest.TestCase):
@@ -48,13 +53,23 @@ class CreateManualTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_manual(0)
 
+    def test_player_yaml_uses_slot_name_and_manual_game(self):
+        yaml_text = create_player_yaml("Anki: Study Slot")
+
+        self.assertIn('name: "Anki: Study Slot"', yaml_text)
+        self.assertIn("game: Manual_Anki_furman314", yaml_text)
+        self.assertIn("Manual_Anki_furman314:", yaml_text)
+        with self.assertRaises(ValueError):
+            create_player_yaml("  ")
+
 
 class WriteApworldTests(unittest.TestCase):
     def test_builds_importable_apworld_from_template(self):
         documents = create_manual(3)
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "anki.apworld"
-            write_apworld(output_path, documents, TEMPLATE_DIR)
+            write_apworld(output_path, documents, "Study Slot", TEMPLATE_DIR)
+            yaml_path = output_path.with_suffix(".yaml")
 
             with ZipFile(output_path) as archive:
                 names = set(archive.namelist())
@@ -77,6 +92,9 @@ class WriteApworldTests(unittest.TestCase):
             self.assertEqual(events["data"], [])
             self.assertNotIn("Example Logic only category", categories)
             self.assertNotIn("ExampleRegion", regions)
+            yaml_text = yaml_path.read_text(encoding="utf-8")
+            self.assertIn('name: "Study Slot"', yaml_text)
+            self.assertIn("Manual_Anki_furman314:", yaml_text)
             self.assertIsNotNone(
                 zipimport.zipimporter(str(output_path)).find_spec("worlds.anki")
             )
@@ -85,12 +103,18 @@ class WriteApworldTests(unittest.TestCase):
         documents = create_manual(1)
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "anki.apworld"
-            write_apworld(output_path, documents, TEMPLATE_DIR)
+            write_apworld(output_path, documents, "Study Slot", TEMPLATE_DIR)
 
             with self.assertRaises(FileExistsError):
-                write_apworld(output_path, documents, TEMPLATE_DIR)
+                write_apworld(output_path, documents, "Study Slot", TEMPLATE_DIR)
 
-            write_apworld(output_path, documents, TEMPLATE_DIR, force=True)
+            write_apworld(
+                output_path,
+                documents,
+                "Study Slot",
+                TEMPLATE_DIR,
+                force=True,
+            )
 
 
 if __name__ == "__main__":

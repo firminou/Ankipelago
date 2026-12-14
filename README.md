@@ -11,7 +11,7 @@ Archipelago can import it.
 
 ## Generate a world
 
-Run the interactive prompt:
+Run the interactive prompts for the number of study days and the player slot name:
 
 ```sh
 python3 study_manual.py
@@ -23,13 +23,16 @@ Or specify the day count directly:
 python3 study_manual.py --days 28
 ```
 
-By default, the script writes `anki.apworld` in the current directory. It
-expects `template_apworld/` beside the script, replaces the template's sample
-data with the generated Anki world data, and retains the Manual template code
-and supporting files. Existing output is preserved unless `--force` is provided.
+Use `--slot-name "Study Player"` to provide the slot name without prompting.
+By default, the script writes both `anki.apworld` and `anki.yaml` in the current
+directory. It expects `template_apworld/` beside the script, replaces the
+template's sample data with the generated Anki world data, and retains the
+Manual template code and supporting files. Existing output files are preserved
+unless `--force` is provided.
 
-Copy `anki.apworld` into Archipelago's `custom_worlds/` directory, then restart
-Archipelago. The generated game metadata is `Anki` by `furman314`.
+Copy `anki.apworld` into Archipelago's `custom_worlds/` directory and `anki.yaml`
+into `Players/`, then restart Archipelago and generate the multiworld. The
+generated game metadata is `Anki` by `furman314`.
 
 ## Tests
 
