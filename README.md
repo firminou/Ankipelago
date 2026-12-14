@@ -26,8 +26,8 @@ By default, the script writes `game.json`, `items.json`, and `locations.json`
 into a new directory named `study_manual_<8 hex characters>/`, such as
 `study_manual_a1b2c3d4/`. This gives each run its own output folder. Generated
 folders matching this name are ignored by Git. Customize the world metadata and
-output directory with `--game`, `--creator`, and `--output`. Existing generated
-files are preserved unless `--force` is provided.
+output directory with `--output`. Existing generated files are preserved unless `--force`
+is provided.
 
 These are Manual world source files, not a packaged `.apworld`. Use the
 [Manual Builder](https://manualforarchipelago.github.io/ManualBuilder/) or the

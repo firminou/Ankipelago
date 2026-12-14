@@ -34,26 +34,26 @@ def prompt_for_days() -> int:
             print(f"Please enter a positive whole number ({error}).")
 
 
-def create_manual(days: int, game: str, creator: str) -> dict[str, Any]:
+def create_manual(days: int) -> dict[str, Any]:
     """Build the three JSON documents required for a basic Manual world."""
     if days < 1:
         raise ValueError("days must be greater than zero")
 
     items = [
-        {"name": f"Study Day {day} Complete", "progression": True}
+        {"name": f"Anki - Day {day} Complete", "progression": True}
         for day in range(1, days + 1)
     ]
     locations = []
     for day in range(1, days + 1):
-        location: dict[str, Any] = {"name": f"Study Day {day}"}
+        location: dict[str, Any] = {"name": f"Anki - Day {day}"}
         if day > 1:
-            location["requires"] = f"|Study Day {day - 1} Complete|"
+            location["requires"] = f"|Anki - Day {day - 1} Complete|"
         if day == days:
             location["victory"] = True
         locations.append(location)
 
     return {
-        "game.json": {"game": game, "creator": creator},
+        "game.json": {"game": "Anki", "creator": "furman314"},
         "items.json": items,
         "locations.json": locations,
     }
@@ -86,8 +86,6 @@ def main() -> int:
         type=positive_integer,
         help="number of study days (prompted for if omitted)",
     )
-    parser.add_argument("--game", default="Study Manual", help="Manual game name")
-    parser.add_argument("--creator", default="Ankipelago", help="world creator name")
     parser.add_argument(
         "--output",
         type=Path,
@@ -106,7 +104,7 @@ def main() -> int:
     try:
         write_manual(
             output_dir,
-            create_manual(days, args.game, args.creator),
+            create_manual(days),
             args.force,
         )
     except OSError as error:

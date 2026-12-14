@@ -16,31 +16,31 @@ class CreateManualTests(unittest.TestCase):
         self.assertNotEqual(first, second)
 
     def test_creates_one_location_and_progression_item_per_day(self):
-        documents = create_manual(28, "Study Manual", "Ankipelago")
+        documents = create_manual(28)
 
         self.assertEqual(documents["game.json"], {
-            "game": "Study Manual",
-            "creator": "Ankipelago",
+            "game": "Anki",
+            "creator": "furman314",
         })
         self.assertEqual(len(documents["items.json"]), 28)
         self.assertEqual(len(documents["locations.json"]), 28)
         self.assertEqual(documents["items.json"][0], {
-            "name": "Study Day 1 Complete",
+            "name": "Anki - Day 1 Complete",
             "progression": True,
         })
 
     def test_locations_gate_each_day_and_last_day_is_goal(self):
-        locations = create_manual(3, "Study Manual", "Ankipelago")["locations.json"]
+        locations = create_manual(3)["locations.json"]
 
         self.assertNotIn("requires", locations[0])
-        self.assertEqual(locations[1]["requires"], "|Study Day 1 Complete|")
-        self.assertEqual(locations[2]["requires"], "|Study Day 2 Complete|")
+        self.assertEqual(locations[1]["requires"], "|Anki - Day 1 Complete|")
+        self.assertEqual(locations[2]["requires"], "|Anki - Day 2 Complete|")
         self.assertTrue(locations[2]["victory"])
         self.assertNotIn("victory", locations[0])
         self.assertNotIn("victory", locations[1])
 
     def test_single_day_world_is_immediately_winnable(self):
-        documents = create_manual(1, "Study Manual", "Ankipelago")
+        documents = create_manual(1)
 
         self.assertEqual(len(documents["locations.json"]), 1)
         self.assertTrue(documents["locations.json"][0]["victory"])
@@ -48,12 +48,12 @@ class CreateManualTests(unittest.TestCase):
 
     def test_rejects_non_positive_day_count(self):
         with self.assertRaises(ValueError):
-            create_manual(0, "Study Manual", "Ankipelago")
+            create_manual(0)
 
 
 class WriteManualTests(unittest.TestCase):
     def test_writes_json_and_refuses_overwrite_without_force(self):
-        documents = create_manual(1, "Study Manual", "Ankipelago")
+        documents = create_manual(1)
         with tempfile.TemporaryDirectory() as directory:
             output_dir = Path(directory)
             write_manual(output_dir, documents)
