@@ -3,10 +3,18 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from study_manual import create_manual, write_manual
+from study_manual import create_manual, default_output_dir, write_manual
 
 
 class CreateManualTests(unittest.TestCase):
+    def test_default_output_directory_has_unique_eight_character_suffix(self):
+        first = default_output_dir()
+        second = default_output_dir()
+
+        self.assertRegex(first.name, r"^study_manual_[0-9a-f]{8}$")
+        self.assertRegex(second.name, r"^study_manual_[0-9a-f]{8}$")
+        self.assertNotEqual(first, second)
+
     def test_creates_one_location_and_progression_item_per_day(self):
         documents = create_manual(28, "Study Manual", "Ankipelago")
 

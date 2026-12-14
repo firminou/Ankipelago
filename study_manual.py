@@ -3,8 +3,14 @@
 
 import argparse
 import json
+import secrets
 from pathlib import Path
 from typing import Any
+
+
+def default_output_dir() -> Path:
+    """Return a fresh output directory name with an eight-character suffix."""
+    return Path(f"study_manual_{secrets.token_hex(4)}")
 
 
 def positive_integer(value: str) -> int:
@@ -85,9 +91,8 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("study_manual"),
         help="directory for game.json, items.json, and locations.json "
-        "(default: study_manual)",
+        "(default: a unique study_manual_<8 hex chars> directory)",
     )
     parser.add_argument(
         "--force",
@@ -96,13 +101,18 @@ def main() -> int:
     )
     args = parser.parse_args()
     days = args.days if args.days is not None else prompt_for_days()
+    output_dir = args.output if args.output is not None else default_output_dir()
 
     try:
-        write_manual(args.output, create_manual(days, args.game, args.creator), args.force)
+        write_manual(
+            output_dir,
+            create_manual(days, args.game, args.creator),
+            args.force,
+        )
     except OSError as error:
         parser.error(str(error))
 
-    print(f"Created a {days}-day Manual world in {args.output}.")
+    print(f"Created a {days}-day Manual world in {output_dir}.")
     return 0
 
 
