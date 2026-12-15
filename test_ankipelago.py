@@ -14,14 +14,17 @@ from study_manual import (
 
 
 class CreateManualTests(unittest.TestCase):
-    def test_creates_one_progression_item_type_and_location_per_day(self):
+    def test_creates_progression_items_and_a_goal_location(self):
         documents = create_manual(28)
 
         self.assertEqual(
             documents["data/items.json"]["data"],
-            [{"name": "Anki Day", "count": 28, "progression": True}],
+            [
+                {"name": "Anki Day", "count": 27, "progression": True},
+                {"name": "Done Studying", "count": 1, "progression": True},
+            ],
         )
-        self.assertEqual(len(documents["data/locations.json"]["data"]), 28)
+        self.assertEqual(len(documents["data/locations.json"]["data"]), 29)
         self.assertEqual(
             documents["data/game.json"]["game"],
             "Anki",
@@ -31,22 +34,33 @@ class CreateManualTests(unittest.TestCase):
             "furman314",
         )
 
-    def test_locations_gate_each_day_and_last_day_is_goal(self):
+    def test_final_day_rewards_done_studying_and_goal_requires_it(self):
         locations = create_manual(3)["data/locations.json"]["data"]
 
         self.assertNotIn("requires", locations[0])
         self.assertEqual(locations[1]["requires"], "|Anki Day: 1|")
         self.assertEqual(locations[2]["requires"], "|Anki Day: 2|")
-        self.assertTrue(locations[2]["victory"])
-        self.assertNotIn("victory", locations[0])
-        self.assertNotIn("victory", locations[1])
+        self.assertEqual(locations[2]["place_item"], ["Done Studying"])
+        self.assertNotIn("victory", locations[2])
+        self.assertEqual(
+            locations[3],
+            {
+                "name": "Done Studying",
+                "requires": "|Done Studying|",
+                "victory": True,
+            },
+        )
 
-    def test_single_day_world_is_immediately_winnable(self):
+    def test_single_day_world_rewards_done_studying_before_goal(self):
         locations = create_manual(1)["data/locations.json"]["data"]
+        items = create_manual(1)["data/items.json"]["data"]
 
-        self.assertEqual(len(locations), 1)
-        self.assertTrue(locations[0]["victory"])
+        self.assertEqual(len(locations), 2)
+        self.assertEqual(items[0]["count"], 0)
         self.assertNotIn("requires", locations[0])
+        self.assertEqual(locations[0]["place_item"], ["Done Studying"])
+        self.assertEqual(locations[1]["requires"], "|Done Studying|")
+        self.assertTrue(locations[1]["victory"])
 
     def test_rejects_non_positive_day_count(self):
         with self.assertRaises(ValueError):
@@ -90,9 +104,16 @@ class WriteApworldTests(unittest.TestCase):
             self.assertIn('game_name = game_table["game"]', game_module)
             self.assertEqual(
                 items["data"],
-                [{"name": "Anki Day", "count": 3, "progression": True}],
+                [
+                    {"name": "Anki Day", "count": 2, "progression": True},
+                    {"name": "Done Studying", "count": 1, "progression": True},
+                ],
             )
-            self.assertEqual(len(locations["data"]), 3)
+            self.assertEqual(len(locations["data"]), 4)
+            self.assertEqual(
+                locations["data"][-2]["place_item"],
+                ["Done Studying"],
+            )
             self.assertTrue(locations["data"][-1]["victory"])
             self.assertEqual(events["data"], [])
             self.assertNotIn("Example Logic only category", categories)

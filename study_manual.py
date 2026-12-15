@@ -78,15 +78,25 @@ def create_manual(days: int) -> dict[str, Any]:
     if days < 1:
         raise ValueError("days must be greater than zero")
 
-    items = [{"name": "Anki Day", "count": days, "progression": True}]
+    items = [
+        {"name": "Anki Day", "count": days - 1, "progression": True},
+        {"name": "Done Studying", "count": 1, "progression": True},
+    ]
     locations = []
     for day in range(1, days + 1):
         location: dict[str, Any] = {"name": f"Anki - Day {day}"}
         if day > 1:
             location["requires"] = f"|Anki Day: {day - 1}|"
         if day == days:
-            location["victory"] = True
+            location["place_item"] = ["Done Studying"]
         locations.append(location)
+    locations.append(
+        {
+            "name": "Done Studying",
+            "requires": "|Done Studying|",
+            "victory": True,
+        }
+    )
 
     return {
         "data/game.json": {
