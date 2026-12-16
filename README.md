@@ -9,11 +9,16 @@ plan (1–365 days; defaults to 28):
 ```yaml
 Anki:
   days: 28
+  total_items: 0
 ```
 
-Each day is an Anki location. Day 1 is available immediately, and each later
-day requires one additional `Anki Day` progression item. The final day awards
-`Done Studying`, which unlocks the victory location.
+`total_items` sets the number of `Anki Day` progression items and checks
+(1–365). A value of `0` means one item per day. Items are split as evenly as
+possible, with any remainder assigned to the earlier days; for example, 7
+items over 3 days are allocated 3, 2, and 2. Day 1 checks are available
+immediately, and each later day's checks require all the items allocated to
+the preceding days. The game is complete when all configured items are
+collected and the `Done Studying` victory location is reached.
 
 Copy `anki.apworld` into Archipelago's `custom_worlds/` directory and
 `anki.yaml` into `Players/`, then restart Archipelago and generate the
