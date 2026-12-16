@@ -1,0 +1,9 @@
+name: Anki Study Plan
+game: Anki
+
+Anki:
+  days: 28
+  progression_balancing: 50
+  accessibility: items
+  non_local_items:
+    - Anki Day

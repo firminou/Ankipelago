@@ -1,44 +1,30 @@
 # Ankipelago
 
-A dependency-free Python script that builds an `anki.apworld` from the supplied
-`template_apworld/` Manual template.
+An Archipelago world for tracking a multi-day Anki study plan.
 
-For a 28-day plan, it creates 28 study-day locations, 27 copies of the
-`Anki Day` progression item, and one `Done Studying` progression reward. Day 1
-is available immediately; each later day requires one more `Anki Day` item than
-the previous day. The final day guarantees the `Done Studying` reward, which
-unlocks the victory location. The generated player YAML forces `Anki Day`
-items into other players' worlds rather than the Anki player's own world. The
-resulting archive contains the template package under `anki/`, matching the
-`anki.apworld` filename so Archipelago can import it.
+The repository includes the packaged world, `anki.apworld`, and a player
+configuration, `anki.yaml`. Set `days` in the YAML to choose the length of the
+plan (1–365 days; defaults to 28):
 
-## Generate a world
-
-Run the interactive prompts for the number of study days and the player slot name:
-
-```sh
-python3 study_manual.py
+```yaml
+Anki:
+  days: 28
 ```
 
-Or specify the day count directly:
+Each day is an Anki location. Day 1 is available immediately, and each later
+day requires one additional `Anki Day` progression item. The final day awards
+`Done Studying`, which unlocks the victory location.
+
+Copy `anki.apworld` into Archipelago's `custom_worlds/` directory and
+`anki.yaml` into `Players/`, then restart Archipelago and generate the
+multiworld.
+
+## Development
+
+The `anki/` directory contains the APWorld source and is also the package
+included in `anki.apworld`. After changing the source, rebuild the archive
+from the repository root:
 
 ```sh
-python3 study_manual.py --days 28
-```
-
-Use `--slot-name "Study Player"` to provide the slot name without prompting.
-By default, the script writes both `anki.apworld` and `anki.yaml` in the current
-directory. It expects `template_apworld/` beside the script, replaces the
-template's sample data with the generated Anki world data, and retains the
-Manual template code and supporting files. Existing output files are preserved
-unless `--force` is provided.
-
-Copy `anki.apworld` into Archipelago's `custom_worlds/` directory and `anki.yaml`
-into `Players/`, then restart Archipelago and generate the multiworld. The game
-is registered as `Anki`; its Manual metadata records `furman314` as creator.
-
-## Tests
-
-```sh
-python3 -m unittest test_ankipelago
+python3 -c 'from pathlib import Path; from zipfile import ZIP_DEFLATED, ZipFile; z = ZipFile("anki.apworld", "w", ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in Path("anki").rglob("*") if p.is_file() and "__pycache__" not in p.parts]; z.close()'
 ```
